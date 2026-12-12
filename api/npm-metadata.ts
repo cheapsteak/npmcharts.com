@@ -17,8 +17,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
                     name: string;
                     version: string;
                     description?: string;
-                    time?: Record<string, string>;
                 }>;
+                time?: Record<string, string>;
             }>,
             ky.head(`https://registry.npmjs.org/@types/${packageName}`, {
                 throwHttpErrors: false,
@@ -39,7 +39,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
                 latestVersionData && ('types' in latestVersionData || 'typings' in latestVersionData),
             latestVersion: latestVersionName,
             description: latestVersionData?.description,
-            releaseDatesByVersion: latestVersionData?.time,
+            releaseDatesByVersion: npmRegistryData.time,
         });
     } catch (exception) {
         console.error(exception);
