@@ -238,8 +238,8 @@ export const Home = ({
   );
 
   function handleClickContributor() {
-    this.contributorInfo = getContributorRandom();
-    this.track('click contributor');
+    setContributorInfo(getContributorRandom());
+    track('click contributor');
   }
 
   function handleDownloadRequest(e) {
