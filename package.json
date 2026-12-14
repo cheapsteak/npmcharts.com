@@ -2,9 +2,9 @@
   "name": "npmcharts.com",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "yarn@1.18.0",
   "workspaces": [
-    "packages/*",
-    "api"
+    "packages/*"
   ],
   "description": "Project template for gulp.js",
   "author": "Riku Rouvila <riku.rouvila@leonidasoy.fi>",
@@ -13,6 +13,8 @@
     "dev": "yarn workspace frontend dev",
     "build": "NODE_ENV=production yarn build:frontend",
     "build:frontend": "cd packages/frontend && yarn build",
+    "deploy": "yarn build && wrangler deploy",
+    "preview": "yarn build && wrangler dev",
     "lint": "eslint .",
     "test": "jest",
     "clean": "find . -name 'node_modules' -type d -prune -exec rm -rf '{}' +"
@@ -45,6 +47,7 @@
     "@babel/preset-react": "7.23.3",
     "@babel/preset-typescript": "7.23.3",
     "@babel/runtime": "7.11.2",
+    "@cloudflare/workers-types": "5.20261211.1",
     "babel-eslint": "10.1.0",
     "debug": "^3.1.0",
     "eslint": "7.10.0",
@@ -58,13 +61,14 @@
     "eslint-plugin-react-hooks": "4.1.2",
     "jest": "26.0.1",
     "npm-run-all": "^4.0.2",
-    "prettier": "^1.19.1"
+    "prettier": "^1.19.1",
+    "wrangler": "4.173.1"
   },
   "prettier": {
     "trailingComma": "all",
     "singleQuote": true
   },
   "volta": {
-    "node": "18.17.1"
+    "node": "24.13.0"
   }
 }

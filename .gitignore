@@ -12,3 +12,4 @@ build-storybook.log
 
 .netlify
 .vercel
+.wrangler

@@ -49,7 +49,12 @@ const getPackagesMetaDataByNames = async (
   const packageReleaseResponses = await Promise.all(
     packageNames.map(packageName =>
       fetch(`/api/npm-metadata?packageName=${encodeURIComponent(packageName)}`)
-        .then(response => response.json())
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`Unexpected response status ${response.status}`);
+          }
+          return response.json();
+        })
         .then(metadata => {
           const releaseDates = _.invertBy(
             _.omitBy(
@@ -71,6 +76,11 @@ const getPackagesMetaDataByNames = async (
               definitivelyTyped: metadata.definitivelyTyped,
             },
           ];
+        })
+        .catch(error => {
+          // metadata is optional, the chart can be rendered without it
+          console.warn(`Failed to fetch npm metadata of ${packageName}`, error);
+          return [packageName, null];
         }),
     ),
   );
@@ -238,8 +248,8 @@ export const Home = ({
   );
 
   function handleClickContributor() {
-    this.contributorInfo = getContributorRandom();
-    this.track('click contributor');
+    setContributorInfo(getContributorRandom());
+    track('click contributor');
   }
 
   function handleDownloadRequest(e) {
