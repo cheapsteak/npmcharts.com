@@ -23,10 +23,14 @@ type VersionManifest = {
   description?: string;
   types?: unknown;
   typings?: unknown;
-  time?: Record<string, string>;
+};
+
+type DepsDevPackage = {
+  versions?: Array<{ versionKey?: { version?: string }; publishedAt?: string }>;
 };
 
 const REGISTRY_URL = 'https://registry.npmjs.org';
+const DEPS_DEV_URL = 'https://api.deps.dev/v3/systems/npm/packages';
 
 // How long a computed response is kept in the edge cache, and in browsers.
 const CACHE_SECONDS = 3600;
@@ -36,16 +40,15 @@ const PACKAGE_NAME_PATTERN = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-
 
 const readVersionMetadata = (
   version: VersionManifest | undefined,
-): Omit<NpmMetadata, 'definitivelyTyped'> => ({
+): Omit<NpmMetadata, 'definitivelyTyped' | 'releaseDatesByVersion'> => ({
   hasTypings: version ? 'types' in version || 'typings' in version : null,
   latestVersion: version?.version,
   description: version?.description,
-  releaseDatesByVersion: version?.time,
 });
 
 const fetchLatestVersionMetadata = async (
   packageName: string,
-): Promise<Omit<NpmMetadata, 'definitivelyTyped'>> => {
+): Promise<Omit<NpmMetadata, 'definitivelyTyped' | 'releaseDatesByVersion'>> => {
   // The manifest of the latest version is a few KB, whereas the full package
   // document can be tens of MB, too much to parse within the CPU time limit.
   const latestResponse = await fetch(`${REGISTRY_URL}/${packageName}/latest`);
@@ -72,14 +75,40 @@ const fetchLatestVersionMetadata = async (
   );
 };
 
+// The publish date of each version. The npm registry only has them in the full
+// package document (30 MB for some packages, too much to parse within the CPU
+// time limit), whereas deps.dev lists the versions with their dates only.
+const fetchReleaseDates = async (
+  packageName: string,
+): Promise<Record<string, string> | undefined> => {
+  const response = await fetch(`${DEPS_DEV_URL}/${encodeURIComponent(packageName)}`);
+  if (!response.ok) {
+    throw new Error(`deps.dev responded with ${response.status}`);
+  }
+  const { versions = [] } = await response.json<DepsDevPackage>();
+  const releaseDates: Record<string, string> = {};
+  for (const { versionKey, publishedAt } of versions) {
+    if (versionKey?.version && publishedAt) {
+      releaseDates[versionKey.version] = publishedAt;
+    }
+  }
+  return releaseDates;
+};
+
 const fetchNpmMetadata = async (packageName: string): Promise<NpmMetadata> => {
-  const [versionMetadata, typesResponse] = await Promise.all([
+  const [versionMetadata, typesResponse, releaseDatesByVersion] = await Promise.all([
     fetchLatestVersionMetadata(packageName),
     fetch(`${REGISTRY_URL}/@types/${packageName}`, { method: 'HEAD' }),
+    // The release dates are optional: the chart is drawn without them.
+    fetchReleaseDates(packageName).catch(error => {
+      console.warn(`Failed to fetch release dates of ${packageName}`, error);
+      return undefined;
+    }),
   ]);
   return {
     definitivelyTyped: typesResponse.status === 200,
     ...versionMetadata,
+    releaseDatesByVersion,
   };
 };
 
