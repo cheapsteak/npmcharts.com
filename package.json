@@ -2,6 +2,7 @@
   "name": "npmcharts.com",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "yarn@1.18.0",
   "workspaces": [
     "packages/*"
   ],
