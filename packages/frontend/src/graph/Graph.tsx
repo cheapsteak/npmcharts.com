@@ -192,12 +192,8 @@ export const Graph = forwardRef<
       svg.data([processedData]).call(chart);
 
       // Update legend on mousemove
-      var prevMousemove = chart.interactiveLayer.dispatch.on(
-        'elementMousemove',
-      );
-
-      chart.interactiveLayer.dispatch.on('elementMousemove', e => {
-        prevMousemove.call(chart.interactiveLayer, e);
+      // namespaced, as the chart registers its own listeners again on each redraw
+      chart.interactiveLayer.dispatch.on('elementMousemove.legend', e => {
         const date = e.pointXValue;
         try {
           const nearestPointIndex = nv.interactiveBisect(
@@ -220,9 +216,7 @@ export const Graph = forwardRef<
       });
 
       // Reset legend data to current date's when mouse leaves interactiveLayer
-      var prevMouseout = chart.interactiveLayer.dispatch.on('elementMouseout');
-      chart.interactiveLayer.dispatch.on('elementMouseout', e => {
-        prevMouseout.call(chart.interactiveLayer, e);
+      chart.interactiveLayer.dispatch.on('elementMouseout.legend', () => {
         setLegendData(
           getDataAtDate({
             date: chart.xAxis.domain()[1],
@@ -242,9 +236,23 @@ export const Graph = forwardRef<
         }),
       );
 
+      // Redraw the chart when its size changes
+      const svgNode = (svg.node() as unknown) as SVGSVGElement;
+      let { width, height } = svgNode.getBoundingClientRect();
+      const resizeObserver = new ResizeObserver(() => {
+        const size = svgNode.getBoundingClientRect();
+        if (size.width === width && size.height === height) return;
+        ({ width, height } = size);
+        svg.call(chart);
+      });
+      resizeObserver.observe(svgNode);
+
       return () => {
+        resizeObserver.disconnect();
         chart.interactiveLayer.dispatch.on('elementMousemove', null);
+        chart.interactiveLayer.dispatch.on('elementMousemove.legend', null);
         chart.interactiveLayer.dispatch.on('elementMouseout', null);
+        chart.interactiveLayer.dispatch.on('elementMouseout.legend', null);
       };
     }, [packageDownloadStats, interval, shouldUseLogScale]);
 
