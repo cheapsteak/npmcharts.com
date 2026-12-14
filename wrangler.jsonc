@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "npmcharts",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    // Built by `yarn build`
+    "directory": "packages/frontend/public",
+    "binding": "ASSETS",
+    // Only the API runs the Worker script. Every other request is served from
+    // the static assets, which is free and does not count towards the daily
+    // request limit of the Workers Free plan.
+    "run_worker_first": ["/api/*"]
+  },
+  // npmcharts.com (the apex) is redirected to www by a Single Redirect rule in
+  // the zone, so only www is attached to the Worker.
+  "routes": [
+    {
+      "pattern": "www.npmcharts.com",
+      "custom_domain": true
+    }
+  ],
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  }
+}
