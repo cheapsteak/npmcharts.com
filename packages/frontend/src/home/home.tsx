@@ -156,10 +156,12 @@ export const Home = ({
 
     getPackagesDownloadsOverPeriod({
       packageNames,
-      startDaysOffset: searchParams.get('start') ? searchParams.get('start') : 365,
+      startDaysOffset: searchParams.get('start')
+        ? searchParams.get('start')
+        : 365,
       endDaysOffset: searchParams.get('end') ? searchParams.get('end') : 0,
     }).then(packagesDownloadStatsResponse => {
-      console.log({packagesDownloadStatsResponse});
+      console.log({ packagesDownloadStatsResponse });
       setPackagesDownloadStatsResponse(
         'package' in packagesDownloadStatsResponse
           ? [packagesDownloadStatsResponse]

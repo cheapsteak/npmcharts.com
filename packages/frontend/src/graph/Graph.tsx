@@ -29,8 +29,6 @@ const catmulRomInterpolation = (points, tension) =>
     .curve(curveCatmullRom)(points)
     .replace(/^M/, '');
 
-
-
 const processEntriesMemo = _.memoize(aggregateByInterval, (...args) => {
   return JSON.stringify(args);
 });
