@@ -268,17 +268,24 @@ export const scatter = function() {
                     const translate = 'translate(' + translateX + ',' + translateY + ')';
                     return translate;
                 })
-                .attr('releases', d => (d[0].releases))
-                .append('text')
-                    .text(d => d[0].releases.join(', '))
-                    .attr('text-anchor', 'middle')
-                    .attr('y', d => {
-                      const yValue = y0(getY(d[0],d[1]));
-                      const yPercent = yValue / y.range()[0]
-                      // this is flipped from intuition; high yPercent means lower on screen
-                      if (yPercent > 0.9) return -16
-                      return 16
-                    })
+                .each(function() {
+                    const point = d3.select(this);
+                    point.append('text').attr('text-anchor', 'middle');
+                    point.append('path');
+                });
+
+          // releases may arrive after the points are created, and change with the interval
+          points
+              .attr('releases', d => d[0].releases)
+              .select('text')
+                  .text(d => d[0].releases.join(', '))
+                  .attr('y', d => {
+                    const yValue = y(getY(d[0],d[1]));
+                    const yPercent = yValue / y.range()[0]
+                    // this is flipped from intuition; high yPercent means lower on screen
+                    if (yPercent > 0.9) return -16
+                    return 16
+                  });
 
           points.exit().remove();
           groups.exit().selectAll('g.nv-point')
@@ -286,8 +293,7 @@ export const scatter = function() {
               .remove();
           points.filter(d => scaleDiff || getDiffs(d, 'x', 'y'))
               .attr('transform', d => 'translate(' + nv.utils.NaNtoZero(x(getX(d[0],d[1]))) + ',' + nv.utils.NaNtoZero(y(getY(d[0],d[1]))) + ')');
-          points.filter(d => scaleDiff || getDiffs(d, 'shape', 'size'))
-              .append('path')
+          points.select('path')
               .attr('d',
                   nv.utils.symbol()
                   .type(d => {
