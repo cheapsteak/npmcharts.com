@@ -1,5 +1,12 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useParams,
+  useSearchParams,
+  useNavigate,
+} from 'react-router-dom';
 import { createRoot } from 'react-dom/client';
 import _ from 'lodash';
 import config from 'configs';
@@ -17,7 +24,7 @@ const App = () => {
   const interval = Number(searchParams.get('interval') || '7');
   const shouldUseLogScale = searchParams.get('log') === 'true';
 
-  if(interval !== 1 && interval !== 7 && interval !== 30) {
+  if (interval !== 1 && interval !== 7 && interval !== 30) {
     throw new Error('Invalid interval, must be one of "1", "7", or "30"');
   }
 
@@ -26,8 +33,8 @@ const App = () => {
   useEffect(() => {
     if (!window) return;
     (window as any).router = {
-      push: (path: string) => navigate(path)
-    }
+      push: (path: string) => navigate(path),
+    };
   }, []);
 
   return (

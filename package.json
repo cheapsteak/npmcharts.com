@@ -48,6 +48,8 @@
     "@babel/preset-typescript": "7.23.3",
     "@babel/runtime": "7.11.2",
     "@cloudflare/workers-types": "5.20261211.1",
+    "@typescript-eslint/eslint-plugin": "5.62.0",
+    "@typescript-eslint/parser": "5.62.0",
     "babel-eslint": "10.1.0",
     "debug": "^3.1.0",
     "eslint": "7.10.0",
