@@ -7,6 +7,7 @@ import * as queryString from 'querystring';
 
 import { Graph } from '../graph/Graph';
 import { getPackagesDownloadsOverPeriod } from 'utils/getPackagesDownloadsOverPeriod';
+import { getTypesPackageName } from 'utils/getTypesPackageName';
 
 import fileSaver from 'file-saver';
 import { fetchBundleSize } from 'frontend/src/home/fetchBundlesSizes';
@@ -377,9 +378,13 @@ export const Home = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         href={
-                          'https://www.npmjs.com/package/@types/' + moduleName
+                          'https://www.npmjs.com/package/' +
+                          getTypesPackageName(moduleName)
                         }
-                        title="@types/react-google-recaptcha provides TypeScript declarations for this package"
+                        title={
+                          getTypesPackageName(moduleName) +
+                          ' provides TypeScript declarations for this package'
+                        }
                         style={{
                           marginLeft: '3px',
                           paddingLeft: '1px',

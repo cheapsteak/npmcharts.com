@@ -6,6 +6,8 @@
  * towards the daily request limit.
  */
 
+import { getTypesPackageName } from '../packages/utils/getTypesPackageName';
+
 interface Env {
   ASSETS: Fetcher;
 }
@@ -98,7 +100,7 @@ const fetchReleaseDates = async (
 const fetchNpmMetadata = async (packageName: string): Promise<NpmMetadata> => {
   const [versionMetadata, typesResponse, releaseDatesByVersion] = await Promise.all([
     fetchLatestVersionMetadata(packageName),
-    fetch(`${REGISTRY_URL}/@types/${packageName}`, { method: 'HEAD' }),
+    fetch(`${REGISTRY_URL}/${getTypesPackageName(packageName)}`, { method: 'HEAD' }),
     // The release dates are optional: the chart is drawn without them.
     fetchReleaseDates(packageName).catch(error => {
       console.warn(`Failed to fetch release dates of ${packageName}`, error);
