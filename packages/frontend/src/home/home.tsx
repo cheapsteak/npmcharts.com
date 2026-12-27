@@ -8,6 +8,7 @@ import * as queryString from 'querystring';
 import { Graph } from '../graph/Graph';
 import { getPackagesDownloadsOverPeriod } from 'utils/getPackagesDownloadsOverPeriod';
 import { getTypesPackageName } from 'utils/getTypesPackageName';
+import { getTitle } from 'utils/getTitle';
 
 import fileSaver from 'file-saver';
 import { fetchBundleSize } from 'frontend/src/home/fetchBundlesSizes';
@@ -155,6 +156,11 @@ export const Home = ({
 
   const startDaysOffset = searchParams.get('start') || 365;
   const endDaysOffset = searchParams.get('end') || 0;
+
+  const title = getTitle(isUsingPresetComparisons ? [] : packageNames);
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
 
   useEffect(() => {
     setIsLoadingDownloadStats(true);
