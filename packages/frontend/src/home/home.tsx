@@ -150,6 +150,9 @@ export const Home = ({
   >(null);
 
   useEffect(() => {
+    // ignore responses that arrive after another comparison was opened
+    let isStale = false;
+
     setIsLoadingDownloadStats(true);
 
     // @ts-ignore
@@ -162,6 +165,7 @@ export const Home = ({
         : 365,
       endDaysOffset: searchParams.get('end') ? searchParams.get('end') : 0,
     }).then(packagesDownloadStatsResponse => {
+      if (isStale) return;
       console.log({ packagesDownloadStatsResponse });
       setPackagesDownloadStatsResponse(
         'package' in packagesDownloadStatsResponse
@@ -177,6 +181,7 @@ export const Home = ({
       searchParams.get('start') ? searchParams.get('start') : 365,
       searchParams.get('end') ? searchParams.get('end') : 0,
     ).then(response => {
+      if (isStale) return;
       setNpmMetadataByPackageName(response);
       setIsLoadingNpmMetaData(false);
     });
@@ -186,10 +191,15 @@ export const Home = ({
         [packageName]: await fetchBundleSize(packageName),
       })),
     ).then(bundleSizesResponses => {
+      if (isStale) return;
       setPackagesBundleSizesResponse(
         bundleSizesResponses.reduce((acc, x) => ({ ...acc, ...x })),
       );
     });
+
+    return () => {
+      isStale = true;
+    };
   }, [packageNames]);
 
   function addPackage(packageName) {
