@@ -44,7 +44,7 @@ function getStartOfPeriod({
     entry => entry.day.getTime() === startOfDay(date).getTime(),
   );
 
-  const startOfPeriodBucket = Math.floor(
+  const startOfPeriodBucket = Math.ceil(
     (packageDownloadStats[0].entries.length - indexInPackageDownloadStats) /
       interval,
   );
@@ -254,17 +254,24 @@ export const Graph = forwardRef<
       };
     }, [packageDownloadStats, interval, shouldUseLogScale]);
 
+    // The series are numbered in the order of the chart data, which does not have
+    // the packages that were not found
+    const getSeriesSelector = moduleName =>
+      `.nv-series-${packageDownloadStats.findIndex(
+        ({ name }) => name === moduleName,
+      )}`;
+
     function handlePackageFocus(moduleName) {
       svgD3Ref.current
         .selectAll('.nv-series--focused')
         .classed('nv-series--focused', false);
       svgD3Ref.current
-        .selectAll(`.nv-series-${moduleNames.indexOf(moduleName)}`)
+        .selectAll(getSeriesSelector(moduleName))
         .classed('nv-series--focused', true);
     }
     function handlePackageBlur(moduleName) {
       svgD3Ref.current
-        .selectAll(`.nv-series-${moduleNames.indexOf(moduleName)}`)
+        .selectAll(getSeriesSelector(moduleName))
         .classed('nv-series--focused', false);
     }
     function handleLegendFocus() {

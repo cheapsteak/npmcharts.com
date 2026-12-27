@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   BrowserRouter,
   Routes,
@@ -10,6 +10,7 @@ import {
 import { createRoot } from 'react-dom/client';
 import _ from 'lodash';
 import config from 'configs';
+import { parsePackageNames } from 'utils/parsePackageNames';
 
 import { Home } from './home/home';
 import './style.styl';
@@ -20,7 +21,20 @@ const App = () => {
   const navigate = useNavigate();
   const params = useParams();
   const [searchParams] = useSearchParams();
-  const packageNames = params['*'] ? params['*'].split(',') : null;
+  const packagesPath = params['*'] ?? '';
+  const packageNamesInPath = useMemo(() => parsePackageNames(packagesPath), [
+    packagesPath,
+  ]);
+  const isUsingPresetComparisons = packageNamesInPath.length === 0;
+  // Memoized, as a new array makes Home fetch all data again. This also keeps
+  // the random preset of the homepage until another comparison is opened.
+  const packageNames = useMemo(
+    () =>
+      isUsingPresetComparisons
+        ? _.sample(config.presetComparisons)
+        : packageNamesInPath,
+    [isUsingPresetComparisons, packageNamesInPath],
+  );
   const requestedInterval = Number(searchParams.get('interval'));
   const interval =
     requestedInterval === 1 || requestedInterval === 30 ? requestedInterval : 7;
@@ -37,9 +51,9 @@ const App = () => {
 
   return (
     <Home
-      packageNames={packageNames ?? _.shuffle(config.presetComparisons)[0]}
+      packageNames={packageNames}
       isMinimalMode={searchParams.get('minimal') === 'true'}
-      isUsingPresetComparisons={!packageNames}
+      isUsingPresetComparisons={isUsingPresetComparisons}
       interval={interval}
       shouldUseLogScale={shouldUseLogScale}
     />

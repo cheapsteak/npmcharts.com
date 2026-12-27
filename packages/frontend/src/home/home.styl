@@ -230,6 +230,15 @@ main
     flex-direction: column
     align-items: center
     justify-content: center
+  .missing-packages
+    margin: 0 16px 12px
+    font-size: 14px
+    color: $unimportantFgColor
+    // without a chart, center the message in its place
+    &:last-child
+      margin: auto
+      padding: 16px
+      text-align: center
 footer
   padding: 1em 16px 0.5em
   display: flex
