@@ -44,7 +44,7 @@ function getStartOfPeriod({
     entry => entry.day.getTime() === startOfDay(date).getTime(),
   );
 
-  const startOfPeriodBucket = Math.floor(
+  const startOfPeriodBucket = Math.ceil(
     (packageDownloadStats[0].entries.length - indexInPackageDownloadStats) /
       interval,
   );
