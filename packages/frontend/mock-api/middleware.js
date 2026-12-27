@@ -1,4 +1,4 @@
-// Made-up responses of the APIs the app uses, for `yarn dev:mock` and the
+// Made-up responses of the APIs the app uses, for `pnpm dev:mock` and the
 // browser tests. The same package and day always give the same numbers.
 //
 // Any valid package name works. These parts of a name have a special meaning:

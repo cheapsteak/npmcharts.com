@@ -17,7 +17,7 @@ module.exports = defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'yarn dev:mock',
+    command: 'pnpm dev:mock',
     env: { PORT: String(port) },
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,

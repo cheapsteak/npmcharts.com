@@ -1,5 +1,5 @@
 // Sends the app's API requests to the made-up data of ./middleware.js.
-// Only part of the bundle in mock mode (`yarn dev:mock`), see webpack.config.js.
+// Only part of the bundle in mock mode (`pnpm dev:mock`), see webpack.config.js.
 // Must load before the app: isomorphic-fetch keeps a reference to window.fetch.
 const mockedOrigins = {
   'https://api.npmjs.org': '/__mock/npm',

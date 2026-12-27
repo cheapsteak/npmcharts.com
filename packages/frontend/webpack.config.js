@@ -11,7 +11,7 @@ const babelConfig = require('../../babel.config.js');
 
 module.exports = (env, opts) => {
   const options = opts || {};
-  // `yarn dev:mock` runs the app with made-up data. Never part of a build.
+  // `pnpm dev:mock` runs the app with made-up data. Never part of a build.
   const useMockApi = Boolean(
     env && env.WEBPACK_SERVE && process.env.MOCK_API === 'true',
   );
