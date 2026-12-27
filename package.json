@@ -11,12 +11,15 @@
   "license": "MIT",
   "scripts": {
     "dev": "yarn workspace frontend dev",
+    "dev:mock": "yarn workspace frontend dev:mock",
     "build": "NODE_ENV=production yarn build:frontend",
     "build:frontend": "cd packages/frontend && yarn build",
     "deploy": "yarn build && wrangler deploy",
     "preview": "yarn build && wrangler dev",
     "lint": "eslint .",
     "test": "jest",
+    "test:e2e": "playwright test",
+    "browser": "playwright cli",
     "clean": "find . -name 'node_modules' -type d -prune -exec rm -rf '{}' +"
   },
   "keywords": [
@@ -36,7 +39,6 @@
     "lodash": "^4.17.19",
     "numeral": "^2.0.6",
     "nvd3": "1.8.3",
-    "pm2": "3.2.2",
     "whatwg-fetch": "^0.9.0"
   },
   "devDependencies": {
@@ -48,6 +50,7 @@
     "@babel/preset-typescript": "7.23.3",
     "@babel/runtime": "7.11.2",
     "@cloudflare/workers-types": "5.20261211.1",
+    "@playwright/test": "1.63.0",
     "@typescript-eslint/eslint-plugin": "5.62.0",
     "@typescript-eslint/parser": "5.62.0",
     "babel-eslint": "10.1.0",

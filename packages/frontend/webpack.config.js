@@ -11,10 +11,18 @@ const babelConfig = require('../../babel.config.js');
 
 module.exports = (env, opts) => {
   const options = opts || {};
+  // `yarn dev:mock` runs the app with made-up data. Never part of a build.
+  const useMockApi = Boolean(
+    env && env.WEBPACK_SERVE && process.env.MOCK_API === 'true',
+  );
 
   return {
     entry: {
-      app: ['./src/index.tsx', './src/style.styl'],
+      app: [
+        useMockApi && './mock-api/client.js',
+        './src/index.tsx',
+        './src/style.styl',
+      ].filter(Boolean),
     },
     output: {
       path: outDir,
@@ -32,6 +40,14 @@ module.exports = (env, opts) => {
       static: [path.join(__dirname, 'src/assets')],
       compress: true,
       port: process.env.PORT || 9001,
+      ...(useMockApi && {
+        setupMiddlewares: (middlewares, devServer) => {
+          devServer.app.use(require('./mock-api/middleware'));
+          return middlewares;
+        },
+        // the overlay would cover the page that is being tested
+        client: { overlay: { warnings: false, runtimeErrors: false } },
+      }),
       // proxy: {
       //   '/api': 'http://localhost:3896',
       // },
