@@ -10,6 +10,7 @@ import {
 import { createRoot } from 'react-dom/client';
 import _ from 'lodash';
 import config from 'configs';
+import { parsePackageNames } from 'utils/parsePackageNames';
 
 import { Home } from './home/home';
 import './style.styl';
@@ -20,7 +21,8 @@ const App = () => {
   const navigate = useNavigate();
   const params = useParams();
   const [searchParams] = useSearchParams();
-  const packageNames = params['*'] ? params['*'].split(',') : null;
+  const packageNamesInPath = parsePackageNames(params['*'] ?? '');
+  const packageNames = packageNamesInPath.length ? packageNamesInPath : null;
   const interval = Number(searchParams.get('interval') || '7');
   const shouldUseLogScale = searchParams.get('log') === 'true';
 

@@ -8,6 +8,7 @@ import * as queryString from 'querystring';
 import { Graph } from '../graph/Graph';
 import { getPackagesDownloadsOverPeriod } from 'utils/getPackagesDownloadsOverPeriod';
 import { getTypesPackageName } from 'utils/getTypesPackageName';
+import { parsePackageNames } from 'utils/parsePackageNames';
 
 import fileSaver from 'file-saver';
 import { fetchBundleSize } from 'frontend/src/home/fetchBundlesSizes';
@@ -192,22 +193,22 @@ export const Home = ({
     });
   }, [packageNames]);
 
-  function addPackage(packageName) {
+  function addPackages(addedPackageNames) {
     // @ts-ignore
     ga(
       'send',
       'event',
       'packageInput',
       'add',
-      `${packageName} existing:${packageNames}`,
+      `${addedPackageNames} existing:${packageNames}`,
     );
 
     navigate({
-      pathname: `/compare/${
+      pathname: `/compare/${_.uniq(
         isUsingPresetComparisons
-          ? packageName
-          : _.uniq(packageNames.concat(packageName)).join(',')
-      }`,
+          ? addedPackageNames
+          : packageNames.concat(addedPackageNames),
+      ).join(',')}`,
       search: searchParams.toString(),
     });
   }
@@ -431,8 +432,9 @@ export const Home = ({
             onSubmit={e => {
               e.preventDefault();
               e.stopPropagation();
-              if (packageInputValue.trim() === '') return;
-              addPackage(packageInputValue);
+              const addedPackageNames = parsePackageNames(packageInputValue);
+              if (addedPackageNames.length === 0) return;
+              addPackages(addedPackageNames);
               setPackageInputValue('');
               packageInputRef.current.focus();
             }}
@@ -451,7 +453,7 @@ export const Home = ({
             />
             <button
               className="add-package-btn"
-              disabled={packageInputValue.trim() === ''}
+              disabled={parsePackageNames(packageInputValue).length === 0}
             >
               {packageNames.length > 0 && isUsingPresetComparisons
                 ? 'set'
