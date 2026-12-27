@@ -13,3 +13,8 @@ build-storybook.log
 .netlify
 .vercel
 .wrangler
+
+# browser checks
+.playwright-cli
+playwright-report
+test-results

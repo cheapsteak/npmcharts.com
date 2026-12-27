@@ -6,6 +6,7 @@
   "scripts": {
     "start": "npm run dev",
     "dev": "webpack-dev-server --mode development --progress --hot",
+    "dev:mock": "MOCK_API=true PORT=${PORT:-9002} webpack-dev-server --mode development --hot",
     "build": "webpack --mode production",
     "lint": "eslint .",
     "test": "jest",

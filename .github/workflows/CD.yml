@@ -45,3 +45,17 @@ jobs:
 
     - name: Test
       run: yarn test
+
+    - name: Install browser
+      run: yarn playwright install --with-deps chromium
+
+    - name: Browser test
+      run: yarn test:e2e
+
+    - name: Upload browser test report
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: playwright-report
+        path: playwright-report
+        if-no-files-found: ignore

@@ -11,12 +11,15 @@
   "license": "MIT",
   "scripts": {
     "dev": "yarn workspace frontend dev",
+    "dev:mock": "yarn workspace frontend dev:mock",
     "build": "NODE_ENV=production yarn build:frontend",
     "build:frontend": "cd packages/frontend && yarn build",
     "deploy": "yarn build && wrangler deploy",
     "preview": "yarn build && wrangler dev",
     "lint": "eslint .",
     "test": "jest",
+    "test:e2e": "playwright test",
+    "browser": "playwright cli",
     "clean": "find . -name 'node_modules' -type d -prune -exec rm -rf '{}' +"
   },
   "keywords": [

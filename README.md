@@ -14,12 +14,15 @@
 1. Fork this repository.
 2. Go to your forked copy of this repository. It will be here: `https://github.com/<your-github-username>/npmcharts.com`.
 3. On your PC, open terminal and run: `git clone https://github.com/<your-github-username>/npmcharts.com.git`. A folder called `npmcharts.com` will be created.
-4. Run `cd npmcharts.com` and then `yarn`. This will take some time as `puppeteer` will install chromium (150MB).
-5. Now, `cd packages/server` and run `yarn` again.
-6. Run `cd ../../` and then `npm start`.  You are all set! The project will be running on `port 3896`.
+4. Run `cd npmcharts.com` and then `yarn`.
+5. Run `yarn dev`. You are all set! The project will be running on http://localhost:9001.
+
+To work without access to npm, run `yarn dev:mock` instead. It serves the app with made-up download data on http://localhost:9002.
 
 ### Testing
-To test your code, open your browser and go to: http://localhost:3896/chart-image/vue.png. If everything is fine, you should see a chart(takes a few seconds to load; it is normal).
+
+- `yarn test` runs the unit tests.
+- `yarn test:e2e` runs the browser tests. Run `yarn playwright install chromium` once to download the browser they need.
 
 ### Hidden features
 
