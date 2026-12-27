@@ -11,6 +11,11 @@ function mergePeriods(period0, period1) {
   const sumPackages = [];
 
   for (let p = 0; p < period0.length; ++p) {
+    // a package without data in one of the periods is treated as missing
+    if (!period0[p] || !period1[p]) {
+      sumPackages.push(undefined);
+      continue;
+    }
     sumPackages.push({
       downloads: period0[p].downloads.concat(period1[p].downloads),
       package: period0[p].package,
