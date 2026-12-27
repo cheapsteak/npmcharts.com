@@ -234,7 +234,17 @@ export const Home = ({
     return queryString.stringify(merged);
   };
 
-  const shareUrl = `https://npmcharts.com/compare/${packageNames.join(',')}`;
+  const chartSettings = queryString.stringify(
+    _.pick(Object.fromEntries(searchParams), [
+      'start',
+      'end',
+      'interval',
+      'log',
+    ]),
+  );
+  const shareUrl = `https://npmcharts.com/compare/${packageNames.join(',')}${
+    chartSettings ? `?${chartSettings}` : ''
+  }`;
   const twitterShareUrl = `https://twitter.com/intent/tweet?url=${window.encodeURIComponent(
     shareUrl,
   )}`;
@@ -542,7 +552,7 @@ export const Home = ({
               className="minimal-mode"
               style={{ marginLeft: '1em' }}
               to={{
-                search: `?minimal=true`,
+                search: getMergedQueryParams({ minimal: true }),
               }}
               onClick={() => track('enter-minimal-mode')}
             >
