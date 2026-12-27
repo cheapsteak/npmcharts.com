@@ -110,11 +110,14 @@ export const scatter = function() {
               x.range(xRange || [0, availableWidth]);
 
 
-           var min = d3.min(seriesData.map(d => d.y ?? null));
            var max = d3.max(seriesData.map(d => d.y));
            if (useLogScale) {
+                  // a log scale cannot start at 0: start at the power of 10 below the lowest
+                  // non-zero count, the clamp draws counts of 0 on the x-axis
+                  var minAboveZero = d3.min(seriesData.map(d => d.y > 0 ? d.y : null)) || 1;
+                  var logMin = Math.pow(10, Math.floor(Math.log10(minAboveZero)));
                   y.clamp(true)
-                      .domain(yDomain || [min || 0, max * 1.01])
+                      .domain(yDomain || [logMin, Math.max(max, logMin) * 1.01])
                       .range(yRange || [availableHeight, 0]);
               } else {
                       y.domain(yDomain || [0, max * 1.01])
