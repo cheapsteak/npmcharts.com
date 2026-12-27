@@ -8,6 +8,12 @@ export function aggregateByInterval(entries, { interval = 7 }) {
           Math.floor((entries.length - entries.indexOf(entry) - 1) / interval),
         ),
       _.values,
+      // The first period is incomplete unless the number of days is a multiple of
+      // the interval, and its lower total would look like a rise in downloads
+      periods =>
+        periods.length > 1
+          ? periods.filter(entriesInGroup => entriesInGroup.length === interval)
+          : periods,
       entries =>
         entries.map(entriesInGroup => ({
           count: _.sumBy(entriesInGroup, entry => entry.count),

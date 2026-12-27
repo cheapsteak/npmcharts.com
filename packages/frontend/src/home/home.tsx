@@ -8,12 +8,14 @@ import * as queryString from 'querystring';
 import { Graph } from '../graph/Graph';
 import { getPackagesDownloadsOverPeriod } from 'utils/getPackagesDownloadsOverPeriod';
 import { getTypesPackageName } from 'utils/getTypesPackageName';
+import { getTitle } from 'utils/getTitle';
 
 import fileSaver from 'file-saver';
 import { fetchBundleSize } from 'frontend/src/home/fetchBundlesSizes';
 import { downloadCsv } from './downloadCsv';
 import { domNodeToSvg, domNodeToPng } from '../utils/dom-to-image';
 import _ from 'lodash';
+import arrayToSentence from 'array-to-sentence';
 import config from 'configs';
 import contributors from './contributors.json';
 
@@ -148,6 +150,17 @@ export const Home = ({
       package: string;
     }>
   >(null);
+  const [missingPackageNames, setMissingPackageNames] = useState<Array<string>>(
+    [],
+  );
+
+  const startDaysOffset = searchParams.get('start') || 365;
+  const endDaysOffset = searchParams.get('end') || 0;
+
+  const title = getTitle(isUsingPresetComparisons ? [] : packageNames);
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
 
   useEffect(() => {
     // ignore responses that arrive after another comparison was opened
@@ -160,17 +173,14 @@ export const Home = ({
 
     getPackagesDownloadsOverPeriod({
       packageNames,
-      startDaysOffset: searchParams.get('start')
-        ? searchParams.get('start')
-        : 365,
-      endDaysOffset: searchParams.get('end') ? searchParams.get('end') : 0,
+      startDaysOffset,
+      endDaysOffset,
     }).then(packagesDownloadStatsResponse => {
       if (isStale) return;
       console.log({ packagesDownloadStatsResponse });
-      setPackagesDownloadStatsResponse(
-        'package' in packagesDownloadStatsResponse
-          ? [packagesDownloadStatsResponse]
-          : Object.values(packagesDownloadStatsResponse),
+      setPackagesDownloadStatsResponse(packagesDownloadStatsResponse);
+      setMissingPackageNames(
+        packageNames.filter((_name, i) => !packagesDownloadStatsResponse[i]),
       );
       setIsLoadingDownloadStats(false);
     });
@@ -178,8 +188,8 @@ export const Home = ({
     setIsLoadingNpmMetaData(true);
     getPackagesMetaDataByNames(
       packageNames,
-      searchParams.get('start') ? searchParams.get('start') : 365,
-      searchParams.get('end') ? searchParams.get('end') : 0,
+      startDaysOffset,
+      endDaysOffset,
     ).then(response => {
       if (isStale) return;
       setNpmMetadataByPackageName(response);
@@ -200,7 +210,7 @@ export const Home = ({
     return () => {
       isStale = true;
     };
-  }, [packageNames]);
+  }, [packageNames, startDaysOffset, endDaysOffset]);
 
   function addPackage(packageName) {
     // @ts-ignore
@@ -244,7 +254,17 @@ export const Home = ({
     return queryString.stringify(merged);
   };
 
-  const shareUrl = `https://npmcharts.com/compare/${packageNames.join(',')}`;
+  const chartSettings = queryString.stringify(
+    _.pick(Object.fromEntries(searchParams), [
+      'start',
+      'end',
+      'interval',
+      'log',
+    ]),
+  );
+  const shareUrl = `https://npmcharts.com/compare/${packageNames.join(',')}${
+    chartSettings ? `?${chartSettings}` : ''
+  }`;
   const twitterShareUrl = `https://twitter.com/intent/tweet?url=${window.encodeURIComponent(
     shareUrl,
   )}`;
@@ -552,7 +572,7 @@ export const Home = ({
               className="minimal-mode"
               style={{ marginLeft: '1em' }}
               to={{
-                search: `?minimal=true`,
+                search: getMergedQueryParams({ minimal: true }),
               }}
               onClick={() => track('enter-minimal-mode')}
             >
@@ -638,7 +658,14 @@ export const Home = ({
               </NavLink>
             ))}
           </div>
-          {!isLoadingDownloadStats && packageDownloadStats && (
+          {!isLoadingDownloadStats && missingPackageNames.length > 0 && (
+            <p className="missing-packages" role="alert">
+              No download data found for{' '}
+              <strong>{arrayToSentence(missingPackageNames)}</strong>. Check the
+              spelling, or try again later.
+            </p>
+          )}
+          {!isLoadingDownloadStats && packageDownloadStats?.length > 0 && (
             <Graph
               ref={graphWrapperElementRef}
               moduleNames={packageNames}
