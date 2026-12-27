@@ -36,7 +36,6 @@
     "lodash": "^4.17.19",
     "numeral": "^2.0.6",
     "nvd3": "1.8.3",
-    "pm2": "3.2.2",
     "whatwg-fetch": "^0.9.0"
   },
   "devDependencies": {
@@ -48,6 +47,7 @@
     "@babel/preset-typescript": "7.23.3",
     "@babel/runtime": "7.11.2",
     "@cloudflare/workers-types": "5.20261211.1",
+    "@playwright/test": "1.63.0",
     "@typescript-eslint/eslint-plugin": "5.62.0",
     "@typescript-eslint/parser": "5.62.0",
     "babel-eslint": "10.1.0",

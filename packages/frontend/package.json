@@ -39,7 +39,6 @@
     "mini-css-extract-plugin": "^0.4.4",
     "numeral": "^2.0.6",
     "nvd3": "1.8.3",
-    "pm2": "^2.6.1",
     "pug-loader": "^2.4.0",
     "querystring": "0.2.1",
     "react": "18.2.0",
