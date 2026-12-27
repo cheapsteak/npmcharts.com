@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   BrowserRouter,
   Routes,
@@ -20,7 +20,16 @@ const App = () => {
   const navigate = useNavigate();
   const params = useParams();
   const [searchParams] = useSearchParams();
-  const packageNames = params['*'] ? params['*'].split(',') : null;
+  const packagesPath = params['*'];
+  // Memoized, as a new array makes Home fetch all data again. This also keeps
+  // the random preset of the homepage until another comparison is opened.
+  const packageNames = useMemo(
+    () =>
+      packagesPath
+        ? packagesPath.split(',')
+        : _.sample(config.presetComparisons),
+    [packagesPath],
+  );
   const interval = Number(searchParams.get('interval') || '7');
   const shouldUseLogScale = searchParams.get('log') === 'true';
 
@@ -39,9 +48,9 @@ const App = () => {
 
   return (
     <Home
-      packageNames={packageNames ?? _.shuffle(config.presetComparisons)[0]}
+      packageNames={packageNames}
       isMinimalMode={searchParams.get('minimal') === 'true'}
-      isUsingPresetComparisons={!packageNames}
+      isUsingPresetComparisons={!packagesPath}
       interval={interval}
       shouldUseLogScale={shouldUseLogScale}
     />
