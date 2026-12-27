@@ -37,3 +37,26 @@ test('getPackageRequestPeriods for 1000 day', () => {
     },
   ]);
 });
+
+test('getPackageRequestPeriods stops at the end day', () => {
+  expect(getPackageRequestPeriods(100, 30)).toEqual([
+    {
+      startDate: '2020-07-05',
+      endDate: '2020-09-13',
+    },
+  ]);
+});
+
+test('getPackageRequestPeriods splits a long period before the end day', () => {
+  // offsets from the url are strings
+  expect(getPackageRequestPeriods('500', '30')).toEqual([
+    {
+      startDate: '2019-06-01',
+      endDate: '2020-05-31',
+    },
+    {
+      startDate: '2020-06-01',
+      endDate: '2020-09-13',
+    },
+  ]);
+});

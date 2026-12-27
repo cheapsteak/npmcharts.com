@@ -14,7 +14,7 @@ function maxDate(a, b) {
  */
 export function getPackageRequestPeriods(startDay, endDay) {
   let requestPeriod;
-  let requestEndDay = 1;
+  let requestEndDay;
 
   const startStats = new Date(Date.UTC(2015, 1, 10));
   let startDate;
@@ -22,7 +22,7 @@ export function getPackageRequestPeriods(startDay, endDay) {
 
   const periods = [];
 
-  while (requestEndDay > 0) {
+  do {
     requestPeriod = Math.min(maxRequestPeriod, startDay - endDay);
     requestEndDay = startDay - requestPeriod;
 
@@ -36,7 +36,7 @@ export function getPackageRequestPeriods(startDay, endDay) {
     periods.push(period);
 
     startDay = startDay - requestPeriod - 1;
-  }
+  } while (requestEndDay > endDay);
 
   return periods;
 }
