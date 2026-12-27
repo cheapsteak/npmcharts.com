@@ -25,7 +25,10 @@ module.exports = (env, opts) => {
       publicPath: process.env.DEPLOY_URL ? `${process.env.DEPLOY_URL}/` : '/',
     },
     devServer: {
-      historyApiFallback: true,
+      historyApiFallback: {
+        // package names can contain a dot, such as /compare/mp3tag.js
+        disableDotRule: true,
+      },
       static: [path.join(__dirname, 'src/assets')],
       compress: true,
       port: process.env.PORT || 9001,
