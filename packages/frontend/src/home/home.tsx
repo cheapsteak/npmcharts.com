@@ -14,6 +14,7 @@ import { fetchBundleSize } from 'frontend/src/home/fetchBundlesSizes';
 import { downloadCsv } from './downloadCsv';
 import { domNodeToSvg, domNodeToPng } from '../utils/dom-to-image';
 import _ from 'lodash';
+import arrayToSentence from 'array-to-sentence';
 import config from 'configs';
 import contributors from './contributors.json';
 
@@ -148,6 +149,9 @@ export const Home = ({
       package: string;
     }>
   >(null);
+  const [missingPackageNames, setMissingPackageNames] = useState<Array<string>>(
+    [],
+  );
 
   useEffect(() => {
     setIsLoadingDownloadStats(true);
@@ -163,10 +167,9 @@ export const Home = ({
       endDaysOffset: searchParams.get('end') ? searchParams.get('end') : 0,
     }).then(packagesDownloadStatsResponse => {
       console.log({ packagesDownloadStatsResponse });
-      setPackagesDownloadStatsResponse(
-        'package' in packagesDownloadStatsResponse
-          ? [packagesDownloadStatsResponse]
-          : Object.values(packagesDownloadStatsResponse),
+      setPackagesDownloadStatsResponse(packagesDownloadStatsResponse);
+      setMissingPackageNames(
+        packageNames.filter((_name, i) => !packagesDownloadStatsResponse[i]),
       );
       setIsLoadingDownloadStats(false);
     });
@@ -628,7 +631,14 @@ export const Home = ({
               </NavLink>
             ))}
           </div>
-          {!isLoadingDownloadStats && packageDownloadStats && (
+          {!isLoadingDownloadStats && missingPackageNames.length > 0 && (
+            <p className="missing-packages" role="alert">
+              No download data found for{' '}
+              <strong>{arrayToSentence(missingPackageNames)}</strong>. Check the
+              spelling, or try again later.
+            </p>
+          )}
+          {!isLoadingDownloadStats && packageDownloadStats?.length > 0 && (
             <Graph
               ref={graphWrapperElementRef}
               moduleNames={packageNames}
