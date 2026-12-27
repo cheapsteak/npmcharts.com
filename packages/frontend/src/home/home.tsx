@@ -14,6 +14,7 @@ import { fetchBundleSize } from './fetchBundlesSizes';
 import { downloadCsv } from './downloadCsv';
 import { domNodeToSvg, domNodeToPng } from '../utils/dom-to-image';
 import _ from 'lodash';
+import arrayToSentence from 'array-to-sentence';
 import config from 'configs';
 import contributors from './contributors.json';
 
@@ -148,6 +149,12 @@ export const Home = ({
       package: string;
     }>
   >(null);
+  const [missingPackageNames, setMissingPackageNames] = useState<Array<string>>(
+    [],
+  );
+
+  const startDaysOffset = searchParams.get('start') || 365;
+  const endDaysOffset = searchParams.get('end') || 0;
 
   useEffect(() => {
     setIsLoadingDownloadStats(true);
@@ -157,16 +164,13 @@ export const Home = ({
 
     getPackagesDownloadsOverPeriod({
       packageNames,
-      startDaysOffset: searchParams.get('start')
-        ? searchParams.get('start')
-        : 365,
-      endDaysOffset: searchParams.get('end') ? searchParams.get('end') : 0,
+      startDaysOffset,
+      endDaysOffset,
     }).then(packagesDownloadStatsResponse => {
       console.log({ packagesDownloadStatsResponse });
-      setPackagesDownloadStatsResponse(
-        'package' in packagesDownloadStatsResponse
-          ? [packagesDownloadStatsResponse]
-          : Object.values(packagesDownloadStatsResponse),
+      setPackagesDownloadStatsResponse(packagesDownloadStatsResponse);
+      setMissingPackageNames(
+        packageNames.filter((_name, i) => !packagesDownloadStatsResponse[i]),
       );
       setIsLoadingDownloadStats(false);
     });
@@ -174,8 +178,8 @@ export const Home = ({
     setIsLoadingNpmMetaData(true);
     getPackagesMetaDataByNames(
       packageNames,
-      searchParams.get('start') ? searchParams.get('start') : 365,
-      searchParams.get('end') ? searchParams.get('end') : 0,
+      startDaysOffset,
+      endDaysOffset,
     ).then(response => {
       setNpmMetadataByPackageName(response);
       setIsLoadingNpmMetaData(false);
@@ -190,7 +194,7 @@ export const Home = ({
         bundleSizesResponses.reduce((acc, x) => ({ ...acc, ...x })),
       );
     });
-  }, [packageNames]);
+  }, [packageNames, startDaysOffset, endDaysOffset]);
 
   function addPackage(packageName) {
     // @ts-ignore
@@ -628,7 +632,14 @@ export const Home = ({
               </NavLink>
             ))}
           </div>
-          {!isLoadingDownloadStats && packageDownloadStats && (
+          {!isLoadingDownloadStats && missingPackageNames.length > 0 && (
+            <p className="missing-packages" role="alert">
+              No download data found for{' '}
+              <strong>{arrayToSentence(missingPackageNames)}</strong>. Check the
+              spelling, or try again later.
+            </p>
+          )}
+          {!isLoadingDownloadStats && packageDownloadStats?.length > 0 && (
             <Graph
               ref={graphWrapperElementRef}
               moduleNames={packageNames}
