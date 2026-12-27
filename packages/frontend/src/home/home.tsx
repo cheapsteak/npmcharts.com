@@ -153,6 +153,9 @@ export const Home = ({
     [],
   );
 
+  const startDaysOffset = searchParams.get('start') || 365;
+  const endDaysOffset = searchParams.get('end') || 0;
+
   useEffect(() => {
     setIsLoadingDownloadStats(true);
 
@@ -161,10 +164,8 @@ export const Home = ({
 
     getPackagesDownloadsOverPeriod({
       packageNames,
-      startDaysOffset: searchParams.get('start')
-        ? searchParams.get('start')
-        : 365,
-      endDaysOffset: searchParams.get('end') ? searchParams.get('end') : 0,
+      startDaysOffset,
+      endDaysOffset,
     }).then(packagesDownloadStatsResponse => {
       console.log({ packagesDownloadStatsResponse });
       setPackagesDownloadStatsResponse(packagesDownloadStatsResponse);
@@ -177,8 +178,8 @@ export const Home = ({
     setIsLoadingNpmMetaData(true);
     getPackagesMetaDataByNames(
       packageNames,
-      searchParams.get('start') ? searchParams.get('start') : 365,
-      searchParams.get('end') ? searchParams.get('end') : 0,
+      startDaysOffset,
+      endDaysOffset,
     ).then(response => {
       setNpmMetadataByPackageName(response);
       setIsLoadingNpmMetaData(false);
@@ -193,7 +194,7 @@ export const Home = ({
         bundleSizesResponses.reduce((acc, x) => ({ ...acc, ...x })),
       );
     });
-  }, [packageNames]);
+  }, [packageNames, startDaysOffset, endDaysOffset]);
 
   function addPackage(packageName) {
     // @ts-ignore
