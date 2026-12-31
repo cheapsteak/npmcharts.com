@@ -69,8 +69,8 @@ const getPackagesMetaDataByNames = async (
                   return true;
               },
             ),
-            datePublished =>
-              formatDate(datePublished, 'YYYY-MM-DD', null, 'UTC'),
+            // npm counts the downloads of a day in UTC
+            datePublished => new Date(datePublished).toISOString().slice(0, 10),
           );
           return [
             packageName,
