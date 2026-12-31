@@ -4,7 +4,7 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
-    // Built by `yarn build`
+    // Built by `pnpm build`
     "directory": "packages/frontend/public",
     "binding": "ASSETS",
     // Only the API runs the Worker script. Every other request is served from

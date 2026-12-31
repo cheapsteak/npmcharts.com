@@ -18,8 +18,10 @@
     "morgan": "~1.9.1",
     "psl": "1.8.0",
     "pug": "~2.0.0-beta11",
+    "query-string": "6.13.5",
     "serve-favicon": "~2.4.2",
     "sharp": "0.32.1",
+    "utils": "workspace:*",
     "vhost": "3.0.2"
   },
   "devDependencies": {

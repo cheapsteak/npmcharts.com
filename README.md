@@ -14,15 +14,16 @@
 1. Fork this repository.
 2. Go to your forked copy of this repository. It will be here: `https://github.com/<your-github-username>/npmcharts.com`.
 3. On your PC, open terminal and run: `git clone https://github.com/<your-github-username>/npmcharts.com.git`. A folder called `npmcharts.com` will be created.
-4. Run `cd npmcharts.com` and then `yarn`.
-5. Run `yarn dev`. You are all set! The project will be running on http://localhost:9001.
+4. Run `corepack enable pnpm` once, so that `pnpm` uses the version set in `package.json`. If you don't have Corepack, [install pnpm](https://pnpm.io/installation) instead.
+5. Run `cd npmcharts.com` and then `pnpm install`.
+6. Run `pnpm dev`. You are all set! The site will be running on http://localhost:9001.
 
-To work without access to npm, run `yarn dev:mock` instead. It serves the app with made-up download data on http://localhost:9002.
+To work without access to npm, run `pnpm dev:mock` instead. It serves the app with made-up download data on http://localhost:9002.
 
 ### Testing
 
-- `yarn test` runs the unit tests.
-- `yarn test:e2e` runs the browser tests. Run `yarn playwright install chromium` once to download the browser they need.
+- `pnpm test` runs the unit tests.
+- `pnpm test:e2e` runs the browser tests. Run `pnpm playwright install chromium` once to download the browser they need.
 
 ### Hidden features
 

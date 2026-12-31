@@ -1,0 +1,12 @@
+packages:
+  - 'packages/*'
+
+saveExact: true
+
+# Whether a dependency may run its install scripts. pnpm fails the install when
+# a dependency has some and is not listed here.
+allowBuilds:
+  core-js: false # only prints a donation message
+  esbuild: true
+  sharp: true
+  workerd: true

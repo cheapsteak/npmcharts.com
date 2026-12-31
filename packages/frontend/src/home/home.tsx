@@ -12,7 +12,7 @@ import { getTitle } from 'utils/getTitle';
 import { parsePackageNames } from 'utils/parsePackageNames';
 
 import fileSaver from 'file-saver';
-import { fetchBundleSize } from 'frontend/src/home/fetchBundlesSizes';
+import { fetchBundleSize } from './fetchBundlesSizes';
 import { downloadCsv } from './downloadCsv';
 import { domNodeToSvg, domNodeToPng } from '../utils/dom-to-image';
 import _ from 'lodash';
